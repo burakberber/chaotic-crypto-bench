@@ -110,7 +110,20 @@ export function experiment(count, substeps = 5) {
   const difference = earlier.findIndex((v, k) => v !== later[k])
   pair.followUp = { earlier, later, firstDifferentStep: difference < 0 ? null : difference + 1 }
 
-  const split = Math.floor(count * 0.7)
+  const split = splitIndex(count)
+  return { count, substeps, interval, gap, horizon, split, librarySize: split - gap,
+    initialState: [1, 1, 1], warmupTime: 20, closestSampledPair: pair,
+    bandToBurst: Array.from({ length: 9 }, (_, band) => burst(band)), decision: evaluate(points) }
+}
+
+export function splitIndex(count) {
+  return Math.floor(count * 0.7)
+}
+
+export function evaluate(points) {
+  const count = points.length
+  const bands = points.map(level)
+  const split = splitIndex(count)
   const library = points.slice(0, split - gap)
   const groups = Array.from({ length: 9 }, (_, band) => library.filter(p => bands[p.i] === band))
   const trees = groups.map(tree)
@@ -131,9 +144,7 @@ export function experiment(count, substeps = 5) {
     score(analog, peakAhead(hit.point.i), actual)
     score(baseline, majority[bands[i]], actual)
   }
-  return { count, substeps, interval, gap, horizon, split, librarySize: library.length,
-    initialState: [1, 1, 1], warmupTime: 20, closestSampledPair: pair,
-    bandToBurst: groups.map((_, band) => burst(band)), decision: { analog, baseline, skipped } }
+  return { analog, baseline, skipped }
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

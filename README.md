@@ -68,3 +68,19 @@ The Lorenz experiment uses σ = 10, ρ = 28, β = 8/3 and starts at (1, 1, 1). F
 | Historical majority for current band | 78 | 91 | 19 | 36 |
 
 Both rules covered all 224 windows. With ten integration substeps, the nearest-state rule missed one burst and issued one false alert; the baseline missed 33 and issued 16 false alerts. Both runs share the same deterministic equations and initial condition. To test a capacity decision on a real service, define the cost of a missed burst and a false alarm, use features available before each decision, and evaluate against observed future load on an untouched time period. [Sample states and confusion matrices](./lorenz-sample.json)
+
+## What happens when temporal order is removed?
+
+```sh
+node permutation.mjs > permutation-report.json
+node --test permutation.test.mjs
+```
+
+This negative control takes the same 6,000 Lorenz states and independently shuffles the training and holdout partitions. Each point receives its new time index, and future-burst labels are recomputed in that order. Both forecasting rules use the same evaluator as the ordered experiment. The report includes the confusion matrices for seeds 1 through 100.
+
+| Accuracy across 224 forecast windows per trial | Nearest state | Current-band majority |
+| --- | ---: | ---: |
+| Original trajectory | 98.21% | 75.45% |
+| Mean over 100 permutations | 54.75% | 64.31% |
+
+The nearest-state rule won 0 of the 100 shuffled trials. Shuffling preserves individual states but changes both persistence and the frequency of high-load windows. Compare the two rules within each condition. This control alone cannot distinguish chaotic dynamics from ordinary temporal correlation.
