@@ -2,6 +2,14 @@
 
 Replay bursts of local AES-256-GCM operations and measure how latency changes under load. Each probe encrypts a payload, verifies the decrypted bytes, flips one bit in the sealed message, and checks that decryption rejects it.
 
+## Data engineering use cases
+
+**Choosing a runtime for an encrypted ingestion worker.** Before upgrading Node.js or changing worker hardware, run `node bench.mjs run 42 256` on both configurations. Repeat across fresh processes with the same seed, CPU limits, and background load. Compare p95 latency and probes per second, and check that every modified message was rejected. One probe includes encryption, decryption, and a tamper check. Measure broker reads, deserialization, and storage writes separately before setting an end-to-end ingestion budget.
+
+**Investigating slow micro-batches.** Two ingestion windows can carry the same total bytes and still have different latency. Run `node bench.mjs compare 42 256` to see whether the order of identical bursts changes the crypto stage’s p95 on your worker. To apply this to a backfill, capture batch sizes and concurrency from the job, adapt the schedule to those measurements, and repeat the paired comparison. Record queue depth and sink latency alongside the job so you can tell where time accumulates.
+
+**Evaluating an early warning for consumer lag.** The Lorenz and permutation experiments provide a synthetic example of testing whether recent states can predict a burst. For a stream processor, a candidate state could include arrival rate, processing rate, and backlog. Define an actionable event, such as lag exceeding the service target within the next five minutes. Build the historical library from earlier data, leave a gap at least as long as the forecast horizon, and evaluate on a later period. Compare missed breaches at the same false-alert rate against a simple rule that carries the current lag trend forward. This application requires timestamped pipeline metrics and a replay adapter. The synthetic accuracy figures below apply only to the simulated trajectory.
+
 ## Run
 
 Requires Node.js 22 or later. No dependencies or network access required.
