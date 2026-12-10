@@ -45,3 +45,26 @@ One run on an Apple M2 Ultra with Node.js v24.22.3 produced these per-probe p95 
 | 4 | Shuffled | 0.459 | 0.438 | +0.021 |
 
 The difference changed sign across pairs. These four pairs on one machine give no clear evidence that Hénon ordering consistently increases p95. Both schedules rejected every modified message. The comparison covers one seed and one permutation, with payload size and concurrency varying together. Repeat with several seeds and independent process launches before drawing a performance conclusion. [Full sample report](./sample-run.json)
+
+## Can a close return warn of an upcoming burst?
+
+```sh
+node lorenz.mjs 6000 5
+node lorenz.mjs 6000 10
+node --test
+```
+
+The Lorenz experiment uses σ = 10, ρ = 28, β = 8/3 and starts at (1, 1, 1). Fourth-order Runge–Kutta advances the system for 20 time units of warm-up, then records a state every 0.05 units. The second argument controls integration substeps per sample.
+
+**Recurrence.** A recursive k-d tree splits the widest coordinate at its median. The search prunes a branch if its bounding box cannot beat the best Euclidean distance or all its samples are too recent. Each query considers only earlier points at least 5 simulated time units away. In the sample run the closest pair occurred at 102.50 and 255.65 after warm-up, at a distance of 0.02437. The following eight load bands matched. This is a minimum over sampled points. Halving the integration step changed the closest pair and its distance (0.03407), so the specific return times are sensitive to numerical integration.
+
+**Decision hypothesis.** If a recent state resembles a historical state in the same load band, use the historical continuation to flag an upcoming high-load window. Here the band is floor(z / 5), clipped to 0–8. A band maps to 1 + band parallel probes of 256 × 2^band bytes each. An alert means band 7 or higher occurs in the next eight samples. These are simulated workloads; this experiment does not run AES operations or change resource allocation.
+
+**Evaluation.** The final 30% of the trajectory is held out. For each non-overlapping eight-step forecast window, the model searches a fixed historical library ending more than 100 samples before the first forecast. Its control predicts the most frequent historical outcome for the same current band. Both methods see the same historical outcomes. The closest pair above is a retrospective observation. Each forecast selects its own neighbor using only the historical library.
+
+| Rule | Correct alerts | Correct quiet windows | False alerts | Missed bursts |
+| --- | ---: | ---: | ---: | ---: |
+| Nearest historical state | 112 | 108 | 2 | 2 |
+| Historical majority for current band | 78 | 91 | 19 | 36 |
+
+Both rules covered all 224 windows. With ten integration substeps, the nearest-state rule missed one burst and issued one false alert; the baseline missed 33 and issued 16 false alerts. Both runs share the same deterministic equations and initial condition. To test a capacity decision on a real service, define the cost of a missed burst and a false alarm, use features available before each decision, and evaluate against observed future load on an untouched time period. [Sample states and confusion matrices](./lorenz-sample.json)

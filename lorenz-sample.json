@@ -1,0 +1,112 @@
+{
+  "count": 6000,
+  "substeps": 5,
+  "interval": 0.05,
+  "gap": 100,
+  "horizon": 8,
+  "split": 4200,
+  "librarySize": 4100,
+  "initialState": [
+    1,
+    1,
+    1
+  ],
+  "warmupTime": 20,
+  "closestSampledPair": {
+    "distance": 0.024366434046658267,
+    "earlier": {
+      "index": 2050,
+      "timeAfterWarmup": 102.5,
+      "xyz": [
+        -3.551255055590126,
+        -2.8644478795307498,
+        22.592094036829238
+      ]
+    },
+    "later": {
+      "index": 5113,
+      "timeAfterWarmup": 255.65,
+      "xyz": [
+        -3.559160241082335,
+        -2.8833239416514815,
+        22.578868099081834
+      ]
+    },
+    "followUp": {
+      "earlier": [
+        4,
+        3,
+        3,
+        3,
+        3,
+        4,
+        5,
+        6
+      ],
+      "later": [
+        4,
+        3,
+        3,
+        3,
+        3,
+        4,
+        5,
+        6
+      ],
+      "firstDifferentStep": null
+    }
+  },
+  "bandToBurst": [
+    {
+      "parallel": 1,
+      "bytes": 256
+    },
+    {
+      "parallel": 2,
+      "bytes": 512
+    },
+    {
+      "parallel": 3,
+      "bytes": 1024
+    },
+    {
+      "parallel": 4,
+      "bytes": 2048
+    },
+    {
+      "parallel": 5,
+      "bytes": 4096
+    },
+    {
+      "parallel": 6,
+      "bytes": 8192
+    },
+    {
+      "parallel": 7,
+      "bytes": 16384
+    },
+    {
+      "parallel": 8,
+      "bytes": 32768
+    },
+    {
+      "parallel": 9,
+      "bytes": 65536
+    }
+  ],
+  "decision": {
+    "analog": {
+      "tp": 112,
+      "tn": 108,
+      "fp": 2,
+      "fn": 2
+    },
+    "baseline": {
+      "tp": 78,
+      "tn": 91,
+      "fp": 19,
+      "fn": 36
+    },
+    "skipped": 0
+  }
+}
