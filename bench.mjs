@@ -1,4 +1,5 @@
 import { webcrypto } from 'node:crypto'
+import { cpus } from 'node:os'
 import { performance } from 'node:perf_hooks'
 import { pathToFileURL } from 'node:url'
 
@@ -42,19 +43,43 @@ export async function probe(key, sequence, payload) {
 }
 
 export async function run(seed, rounds) {
-  const plan = workload(seed, rounds)
+  return execute(seed, indexedPlan(workload(seed, rounds)))
+}
+
+function indexedPlan(plan) {
+  let firstId = 0
+  return plan.map(burst => {
+    const indexed = { ...burst, firstId }
+    firstId += burst.parallel
+    return indexed
+  })
+}
+
+export function shuffled(plan, seed) {
+  let state = seed
+  const copy = [...plan]
+  for (let i = copy.length - 1; i > 0; i--) {
+    state = (Math.imul(1664525, state) + 1013904223) >>> 0
+    const j = Math.floor((state / 2 ** 32) * (i + 1))
+    ;[copy[i], copy[j]] = [copy[j], copy[i]]
+  }
+  return copy
+}
+
+async function execute(seed, plan) {
   const key = await subtle.generateKey({ name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt'])
   const latency = []
   const errors = {}
-  let sequence = 0
+  let probes = 0
   let mismatches = 0
   let acceptedTampering = 0
   let rejectedTampering = 0
   const start = performance.now()
-  for (const { parallel, bytes } of plan) {
+  for (const { parallel, bytes, firstId } of plan) {
     const payload = Buffer.alloc(bytes, 0xa5)
-    await Promise.all(Array.from({ length: parallel }, async () => {
-      const id = sequence++
+    await Promise.all(Array.from({ length: parallel }, async (_, offset) => {
+      const id = firstId + offset
+      probes++
       const began = performance.now()
       try {
         const result = await probe(key, id, payload)
@@ -72,21 +97,43 @@ export async function run(seed, rounds) {
   latency.sort((a, b) => a - b)
   const percentile = p => Number(latency[Math.ceil(p * latency.length) - 1].toFixed(3))
   return {
-    seed, rounds, node: process.version, probes: sequence, rejectedTampering, acceptedTampering,
+    seed, rounds: plan.length, node: process.version, probes, rejectedTampering, acceptedTampering,
     mismatches, errors, elapsedMs: Number(elapsed.toFixed(2)),
-    probesPerSecond: Math.round(sequence * 1000 / elapsed),
+    probesPerSecond: Math.round(probes * 1000 / elapsed),
     latencyMs: { p50: percentile(0.5), p95: percentile(0.95), p99: percentile(0.99) },
-    passed: rejectedTampering === sequence && mismatches === 0
+    passed: rejectedTampering === probes && mismatches === 0
+  }
+}
+
+export async function compare(seed, rounds) {
+  const henon = indexedPlan(workload(seed, rounds))
+  const plans = { henon, shuffled: shuffled(henon, seed) }
+  const warmup = await execute(seed, henon.slice(0, 8))
+  const pairs = []
+  for (let index = 0; index < 4; index++) {
+    const order = index % 2 === 0 ? ['henon', 'shuffled'] : ['shuffled', 'henon']
+    const results = {}
+    for (const name of order) results[name] = await execute(seed, plans[name])
+    const delta = results.henon.latencyMs.p95 - results.shuffled.latencyMs.p95
+    pairs.push({ order, results, p95DeltaMs: Number(delta.toFixed(3)) })
+  }
+  return {
+    seed, rounds, node: process.version, platform: process.platform, arch: process.arch,
+    cpu: cpus()[0]?.model, openssl: process.versions.openssl,
+    inputBytesPerRun: henon.reduce((sum, burst) => sum + burst.parallel * burst.bytes, 0),
+    warmup, pairs,
+    passed: warmup.passed && pairs.every(({ results }) => results.henon.passed && results.shuffled.passed)
   }
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   try {
     const [command = 'run', seed = '42', rounds = '64', ...extra] = process.argv.slice(2)
-    if (!['plan', 'run'].includes(command) || extra.length) {
-      throw new Error('Usage: node bench.mjs [run|plan] [seed] [rounds]')
+    if (!['plan', 'run', 'compare'].includes(command) || extra.length) {
+      throw new Error('Usage: node bench.mjs [run|plan|compare] [seed] [rounds]')
     }
-    const report = command === 'plan' ? workload(Number(seed), Number(rounds)) : await run(Number(seed), Number(rounds))
+    const action = { plan: workload, run, compare }[command]
+    const report = await action(Number(seed), Number(rounds))
     console.log(JSON.stringify(report, null, 2))
     if (report.passed === false) process.exitCode = 1
   } catch (error) {

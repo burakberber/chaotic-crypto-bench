@@ -26,3 +26,22 @@ diff -u plan-42.json plan-43.json
 Reusing a seed replays the workload. Timings depend on the machine, runtime, and other activity. Web Crypto generates a fresh key for every run, and each probe uses a unique counter nonce under that key. The chaotic sequence controls scheduling only.
 
 A passing run means the sampled round trips and single-bit tamper checks behaved as expected. It measures the local implementation under this workload and provides no estimate of cryptographic strength.
+
+## Does burst order affect tail latency?
+
+```sh
+node bench.mjs compare 42 256 > my-run.json
+```
+
+The control uses a seeded Fisher–Yates shuffle of the Hénon bursts. Each burst keeps its payload size, concurrency, and probe IDs, so the same bytes are flipped in both schedules. After one warm-up of up to eight bursts, the benchmark runs four pairs, alternating which schedule goes first. Each run uses a fresh AES key. The report records the runtime, CPU, individual runs, and paired differences.
+
+One run on an Apple M2 Ultra with Node.js v24.22.3 produced these per-probe p95 latencies. Each schedule processed 2,506 probes and 41,220,608 plaintext bytes per run.
+
+| Pair | First schedule | Hénon (ms) | Shuffled (ms) | Hénon minus shuffled (ms) |
+| --- | --- | ---: | ---: | ---: |
+| 1 | Hénon | 0.518 | 0.498 | +0.020 |
+| 2 | Shuffled | 0.483 | 0.513 | −0.030 |
+| 3 | Hénon | 0.493 | 0.489 | +0.004 |
+| 4 | Shuffled | 0.459 | 0.438 | +0.021 |
+
+The difference changed sign across pairs. These four pairs on one machine give no clear evidence that Hénon ordering consistently increases p95. Both schedules rejected every modified message. The comparison covers one seed and one permutation, with payload size and concurrency varying together. Repeat with several seeds and independent process launches before drawing a performance conclusion. [Full sample report](./sample-run.json)

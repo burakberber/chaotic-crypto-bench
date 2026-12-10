@@ -1,0 +1,211 @@
+{
+  "seed": 42,
+  "rounds": 256,
+  "node": "v24.22.3",
+  "platform": "darwin",
+  "arch": "arm64",
+  "cpu": "Apple M2 Ultra",
+  "openssl": "3.5.9",
+  "inputBytesPerRun": 41220608,
+  "warmup": {
+    "seed": 42,
+    "rounds": 8,
+    "node": "v24.22.3",
+    "probes": 83,
+    "rejectedTampering": 83,
+    "acceptedTampering": 0,
+    "mismatches": 0,
+    "errors": {},
+    "elapsedMs": 4.61,
+    "probesPerSecond": 17996,
+    "latencyMs": {
+      "p50": 0.431,
+      "p95": 0.86,
+      "p99": 1.186
+    },
+    "passed": true
+  },
+  "pairs": [
+    {
+      "order": [
+        "henon",
+        "shuffled"
+      ],
+      "results": {
+        "henon": {
+          "seed": 42,
+          "rounds": 256,
+          "node": "v24.22.3",
+          "probes": 2506,
+          "rejectedTampering": 2506,
+          "acceptedTampering": 0,
+          "mismatches": 0,
+          "errors": {},
+          "elapsedMs": 84.96,
+          "probesPerSecond": 29495,
+          "latencyMs": {
+            "p50": 0.306,
+            "p95": 0.518,
+            "p99": 1.407
+          },
+          "passed": true
+        },
+        "shuffled": {
+          "seed": 42,
+          "rounds": 256,
+          "node": "v24.22.3",
+          "probes": 2506,
+          "rejectedTampering": 2506,
+          "acceptedTampering": 0,
+          "mismatches": 0,
+          "errors": {},
+          "elapsedMs": 79.34,
+          "probesPerSecond": 31584,
+          "latencyMs": {
+            "p50": 0.292,
+            "p95": 0.498,
+            "p99": 0.617
+          },
+          "passed": true
+        }
+      },
+      "p95DeltaMs": 0.02
+    },
+    {
+      "order": [
+        "shuffled",
+        "henon"
+      ],
+      "results": {
+        "shuffled": {
+          "seed": 42,
+          "rounds": 256,
+          "node": "v24.22.3",
+          "probes": 2506,
+          "rejectedTampering": 2506,
+          "acceptedTampering": 0,
+          "mismatches": 0,
+          "errors": {},
+          "elapsedMs": 78.99,
+          "probesPerSecond": 31727,
+          "latencyMs": {
+            "p50": 0.282,
+            "p95": 0.513,
+            "p99": 0.683
+          },
+          "passed": true
+        },
+        "henon": {
+          "seed": 42,
+          "rounds": 256,
+          "node": "v24.22.3",
+          "probes": 2506,
+          "rejectedTampering": 2506,
+          "acceptedTampering": 0,
+          "mismatches": 0,
+          "errors": {},
+          "elapsedMs": 75.7,
+          "probesPerSecond": 33105,
+          "latencyMs": {
+            "p50": 0.268,
+            "p95": 0.483,
+            "p99": 0.611
+          },
+          "passed": true
+        }
+      },
+      "p95DeltaMs": -0.03
+    },
+    {
+      "order": [
+        "henon",
+        "shuffled"
+      ],
+      "results": {
+        "henon": {
+          "seed": 42,
+          "rounds": 256,
+          "node": "v24.22.3",
+          "probes": 2506,
+          "rejectedTampering": 2506,
+          "acceptedTampering": 0,
+          "mismatches": 0,
+          "errors": {},
+          "elapsedMs": 77.28,
+          "probesPerSecond": 32430,
+          "latencyMs": {
+            "p50": 0.278,
+            "p95": 0.493,
+            "p99": 0.704
+          },
+          "passed": true
+        },
+        "shuffled": {
+          "seed": 42,
+          "rounds": 256,
+          "node": "v24.22.3",
+          "probes": 2506,
+          "rejectedTampering": 2506,
+          "acceptedTampering": 0,
+          "mismatches": 0,
+          "errors": {},
+          "elapsedMs": 74.78,
+          "probesPerSecond": 33513,
+          "latencyMs": {
+            "p50": 0.269,
+            "p95": 0.489,
+            "p99": 0.705
+          },
+          "passed": true
+        }
+      },
+      "p95DeltaMs": 0.004
+    },
+    {
+      "order": [
+        "shuffled",
+        "henon"
+      ],
+      "results": {
+        "shuffled": {
+          "seed": 42,
+          "rounds": 256,
+          "node": "v24.22.3",
+          "probes": 2506,
+          "rejectedTampering": 2506,
+          "acceptedTampering": 0,
+          "mismatches": 0,
+          "errors": {},
+          "elapsedMs": 72.59,
+          "probesPerSecond": 34521,
+          "latencyMs": {
+            "p50": 0.262,
+            "p95": 0.438,
+            "p99": 0.643
+          },
+          "passed": true
+        },
+        "henon": {
+          "seed": 42,
+          "rounds": 256,
+          "node": "v24.22.3",
+          "probes": 2506,
+          "rejectedTampering": 2506,
+          "acceptedTampering": 0,
+          "mismatches": 0,
+          "errors": {},
+          "elapsedMs": 75.02,
+          "probesPerSecond": 33404,
+          "latencyMs": {
+            "p50": 0.282,
+            "p95": 0.459,
+            "p99": 0.514
+          },
+          "passed": true
+        }
+      },
+      "p95DeltaMs": 0.021
+    }
+  ],
+  "passed": true
+}
